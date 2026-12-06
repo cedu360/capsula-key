@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capsula</title>
+<meta name="description" content="Capsula: protótipo de estudo de chave pública e privada guardada em folhas do Mapa dos 9 Reinos. Crie, guarde e teste as suas folhas no navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* layout: uma coluna de leitura; a grade 8x8 do Mapa é o motivo visual que se repete em todas as seções */
+:root {
+  --fundo: #f2f4f6; --papel: #ffffff; --tinta: #14202b; --suave: #5b6976; --linha: #d5dbe1;
+  --reino: #e9edf1; --ida: #0f8a7e; --volta: #c57a12; --pilar: #14202b; --pilar-texto: #ffffff;
+  --alerta-fundo: #fff4d6; --alerta-borda: #d9a521; --bom: #12804a; --ruim: #b3261e; --mexida: #f3c4bf; --consertada: #bfe6cf;
+  --titulo: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --texto: "Inter", "Segoe UI", system-ui, sans-serif; --num: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #0f161c; --papel: #17212a; --tinta: #e6edf2; --suave: #9aa8b4; --linha: #2b3944;
+    --reino: #22303b; --ida: #35c2b3; --volta: #eba63c; --pilar: #e6edf2; --pilar-texto: #0f161c;
+    --alerta-fundo: #33290c; --alerta-borda: #a67c12; --bom: #4ecb8b; --ruim: #ff8a80; --mexida: #6b2a25; --consertada: #1d5a3a;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.6 var(--texto); }
+.miolo { max-width: 860px; margin: 0 auto; padding-block: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.topo { padding-block: 44px 20px; }
+h1 { font: 700 clamp(2.4rem, 7vw, 3.6rem)/1 var(--titulo); margin: 0 0 10px; letter-spacing: -0.02em; }
+h2 { font: 700 1.55rem/1.2 var(--titulo); margin: 0 0 6px; text-wrap: balance; }
+h3 { font: 500 1.05rem/1.3 var(--titulo); margin: 18px 0 6px; }
+p { margin: 0 0 12px; max-width: 66ch; }
+.sub { color: var(--suave); font-size: 1.1rem; max-width: 60ch; }
+.aviso { background: var(--alerta-fundo); border: 1px solid var(--alerta-borda); border-radius: 8px; padding: 12px 14px; margin: 18px 0 0; }
+.aviso strong { font-family: var(--titulo); }
+section { background: var(--papel); border: 1px solid var(--linha); border-radius: 12px; padding: 22px; margin: 18px 0; }
+.passo { font: 600 .75rem var(--num); letter-spacing: .12em; text-transform: uppercase; color: var(--suave); margin-bottom: 4px; }
+button { font: 600 .95rem var(--texto); border: 1px solid var(--tinta); background: var(--tinta); color: var(--papel); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+button.leve { background: transparent; color: var(--tinta); border-color: var(--linha); }
+button:focus-visible, textarea:focus-visible, input:focus-visible, .casa:focus-visible { outline: 3px solid var(--ida); outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: wait; }
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.folhas { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0; }
+figure { margin: 0; }
+figcaption { font: 600 .78rem var(--num); color: var(--suave); margin-bottom: 6px; letter-spacing: .04em; }
+.grade { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: min(100%, 232px); }
+.grade.grande { width: min(100%, 360px); gap: 4px; }
+.casa { aspect-ratio: 1; display: grid; place-items: center; font: 600 .95rem var(--num); background: var(--reino); border-radius: 4px; border: 0; color: var(--tinta); padding: 0; transition: opacity .35s, transform .35s; }
+.grande .casa { font-size: 1.25rem; }
+button.casa { cursor: pointer; }
+.casa.ida { background: transparent; color: var(--ida); box-shadow: inset 0 0 0 1.5px var(--ida); }
+.casa.volta { background: transparent; color: var(--volta); box-shadow: inset 0 0 0 1.5px var(--volta); }
+.casa.pilar { background: var(--pilar); color: var(--pilar-texto); }
+.casa.mexida { background: var(--mexida); box-shadow: none; color: var(--tinta); }
+.casa.consertada { background: var(--consertada); box-shadow: none; color: var(--tinta); }
+.implodido .casa.ida, .implodido .casa.volta, .implodido .casa.pilar { opacity: .08; transform: scale(.6); }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .9rem; color: var(--suave); margin: 10px 0; }
+.legenda span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); box-shadow: inset 0 0 0 1.5px var(--b, transparent); }
+.duas { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 700px) { .duas { grid-template-columns: 1fr; } section { padding: 16px; } }
+.numero { font: 600 .92rem/1.5 var(--num); word-break: break-all; background: var(--fundo); border: 1px solid var(--linha); border-radius: 8px; padding: 10px 12px; margin: 6px 0 12px; }
+textarea, input[type=text] { width: 100%; font: .9rem/1.5 var(--num); background: var(--fundo); color: var(--tinta); border: 1px solid var(--linha); border-radius: 8px; padding: 10px 12px; }
+textarea { min-height: 150px; resize: vertical; }
+.lugares { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 8px 0; }
+.lugares label { display: flex; align-items: center; gap: 6px; font: 600 .75rem var(--num); color: var(--suave); }
+.lugares input { width: 100%; min-width: 0; font: 600 .95rem var(--num); background: var(--fundo); color: var(--tinta); border: 1px solid var(--linha); border-radius: 6px; padding: 7px 8px; }
+.abas { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; }
+.abas button { background: transparent; color: var(--suave); border-color: var(--linha); padding: 6px 12px; }
+.abas button[aria-selected=true] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.lista { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+.lista li { padding: 8px 12px; border-radius: 8px; background: var(--fundo); border-left: 4px solid var(--linha); }
+.lista li.bom { border-left-color: var(--bom); } .lista li.ruim { border-left-color: var(--ruim); }
+.lista b { font-family: var(--titulo); }
+.mono { font-family: var(--num); font-size: .88rem; word-break: break-all; }
+.status { color: var(--suave); font-size: .92rem; min-height: 1.5em; }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; } th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--linha); vertical-align: top; }
+th { font: 600 .78rem var(--num); letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.rola { overflow-x: auto; }
+footer { color: var(--suave); font-size: .9rem; padding-block: 8px 48px; }
+a { color: var(--ida); }
+@media (prefers-reduced-motion: reduce) { .casa { transition: none; } }
+</style>
+</head>
+<body>
+<div class="miolo">
+
+<header class="topo">
+  <h1>Capsula</h1>
+  <p class="sub">Uma chave privada guardada em 3 folhas do Mapa dos 9 Reinos, uma chave pública resumida em 1 número, e um jeito de provar que a chave é sua sem mostrar as folhas.</p>
+  <div class="aviso"><strong>Isto é um estudo.</strong> A Capsula não foi analisada por especialistas em criptografia. Use esta página para estudar e testar. Não use uma chave criada aqui para proteger dinheiro, senhas ou qualquer coisa de valor.</div>
+</header>
+
+<section id="mapa">
+  <div class="passo">O ponto de partida</div>
+  <h2>O Mapa dos 9 Reinos</h2>
+  <div class="duas">
+    <div>
+      <div class="grade grande" id="grade-mapa" aria-label="Mapa dos 9 Reinos, miolo 8 por 8"></div>
+      <div class="botoes"><button id="bt-implodir">Implodir</button><button class="leve" id="bt-abrir">Abrir de volta</button></div>
+    </div>
+    <div>
+      <p>Cada casa é a linha vezes a coluna, somando os algarismos até sobrar um. O 9 faz o papel do zero: é onde o número dá a volta.</p>
+      <div class="legenda">
+        <span style="--c: var(--reino)">9 reinos, só com 1, 2, 4, 5, 7 e 8</span>
+        <span style="--c: transparent; --b: var(--ida)">caminho 3, a ida</span>
+        <span style="--c: transparent; --b: var(--volta)">caminho 6, a volta</span>
+        <span style="--c: var(--pilar)">4 pilares, sempre 9</span>
+      </div>
+      <p>O caminho é a soma dos reinos vizinhos: 1 + 2 = 3, 2 + 4 = 6, 4 + 8 = 12, que vira 3. Por isso dá para <strong>implodir</strong> o Mapa, guardando só os reinos, e <strong>abrir</strong> de volta sem perder nada.</p>
+      <p>Na Capsula essa regra vira conferência: se um número de reino for copiado errado, os caminhos denunciam e a folha se conserta.</p>
+    </div>
+  </div>
+</section>
+
+<section id="criar">
+  <div class="passo">Passo 1</div>
+  <h2>Crie uma chave</h2>
+  <p>O sorteio acontece no seu navegador. Nada é enviado para lugar nenhum.</p>
+  <div class="botoes"><button id="bt-criar">Criar chave nova</button></div>
+  <p class="status" id="st-criar" role="status">Ainda não há chave. Aperte o botão para sortear a sua.</p>
+
+  <div id="area-chave" hidden>
+    <h3>Suas folhas</h3>
+    <p>As 3 primeiras são a chave privada. As 2 últimas guardam a conferência. Toque em qualquer casa para trocar o número e simular um erro de cópia. Depois use o passo 3 para ver o conserto.</p>
+    <div class="folhas" id="folhas-chave"></div>
+    <div class="botoes"><button class="leve" id="bt-desfazer">Desfazer os estragos</button></div>
+
+    <h3>Número final da chave pública</h3>
+    <p>É isto que você entrega para as outras pessoas. Ele resume a chave pública inteira, que tem 9.600 bytes.</p>
+    <div class="numero" id="numero-final"></div>
+  </div>
+</section>
+
+<section id="guardar" hidden>
+  <div class="passo">Passo 2</div>
+  <h2>Guarde a chave</h2>
+  <p>As três formas abaixo guardam a mesma chave. Escolha a que for mais prática para você. Só as folhas se consertam sozinhas.</p>
+  <div class="abas" role="tablist">
+    <button role="tab" aria-selected="true" data-aba="numeros">24 números</button>
+    <button role="tab" aria-selected="false" data-aba="folhas">Folhas</button>
+    <button role="tab" aria-selected="false" data-aba="palavras">24 palavras em inglês</button>
+  </div>
+  <label for="texto-guardar" class="status" id="rot-guardar"></label>
+  <textarea id="texto-guardar" readonly spellcheck="false"></textarea>
+  <div class="botoes"><button id="bt-copiar">Copiar</button><button class="leve" id="bt-baixar">Baixar arquivo</button></div>
+  <p class="status" id="st-guardar" role="status"></p>
+</section>
+
+<section id="testar">
+  <div class="passo">Passo 3</div>
+  <h2>Teste de novo</h2>
+  <p>Cole aqui os 24 números, as folhas ou as 24 palavras que você guardou. A página confere, conserta o que der, refaz a chave e faz a prova de posse.</p>
+  <label for="texto-testar" class="status">Números, folhas ou palavras</label>
+  <textarea id="texto-testar" spellcheck="false" placeholder="Cole aqui o que você guardou"></textarea>
+  <label for="esperado" class="status">Número final esperado (opcional, para conferir se a chave é a mesma)</label>
+  <input type="text" id="esperado" spellcheck="false">
+  <div class="botoes">
+    <button id="bt-testar">Conferir e testar</button>
+    <button class="leve" id="bt-usar">Usar as folhas do passo 1, com os estragos</button>
+    <button class="leve" id="bt-arquivo">Carregar arquivo</button><input type="file" id="arquivo" accept=".txt,text/plain" hidden>
+  </div>
+  <h3>Ou entre com os 24 números, um em cada lugar</h3>
+  <div class="lugares" id="lugares"></div>
+  <div class="botoes"><button class="leve" id="bt-lugares">Testar os 24 números</button><button class="leve" id="bt-preencher">Preencher com a chave do passo 1</button></div>
+  <p class="status" id="st-testar" role="status"></p>
+  <ul class="lista" id="resultado"></ul>
+  <div class="folhas" id="folhas-testadas"></div>
+</section>
+
+<section id="como">
+  <div class="passo">Por dentro</div>
+  <h2>Como funciona</h2>
+  <div class="rola"><table>
+    <tr><th>Peça</th><th>O que é</th><th>Quem vê</th></tr>
+    <tr><td>3 folhas</td><td>Uma semente sorteada de 256 bits, escrita com números de reino. Dela sai a matriz privada de 640 por 8.</td><td>Só o dono</td></tr>
+    <tr><td>Tabela pública</td><td>640 por 640 números, gerados usando o Mapa dos 9 Reinos como semente.</td><td>Todos</td></tr>
+    <tr><td>Chave pública</td><td>A tabela misturada com a matriz privada, com volta em 32.768 e um ruído sorteado. O ruído é o que impede de desfazer a conta.</td><td>Todos</td></tr>
+    <tr><td>Número final</td><td>A impressão digital da chave pública, com 77 algarismos.</td><td>Todos</td></tr>
+    <tr><td>Prova de posse</td><td>Alguém tranca um segredo com a chave pública. Só quem tem as folhas abre e devolve o segredo.</td><td>Todos veem o resultado</td></tr>
+  </table></div>
+  <p style="margin-top:14px">O Mapa dá o formato das folhas, a conferência e a semente da tabela. A dificuldade de quebrar a chave vem da mistura com ruído, uma ideia conhecida da criptografia, usada aqui na versão sem atalhos de estrutura. O documento completo, com os testes, os limites e o que foi descartado, está no <a id="link-repo" href="https://github.com/">repositório</a>.</p>
+</section>
+
+<footer>
+  <p>Capsula é um protótipo de estudo criado por Carlos Eduardo. Esta página faz as mesmas contas do programa em Python do repositório: folhas criadas aqui abrem lá, e as de lá abrem aqui. Quem encontrar um erro ou um ataque pode abrir uma issue.</p>
+</footer>
+</div>
+
+<script src="palavras.js"></script>
+<script src="capsula.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.Capsula, P = window.CAPSULA_PALAVRAS, $ = function (id) { return document.getElementById(id); };
+  var NOMES = ["Folha privada 1", "Folha privada 2", "Folha privada 3", "Conferência 1", "Conferência 2"];
+  var chave = null;   // { semente, folhas (originais), mexidas (cópia editável), priv }
+  var aba = "numeros";
+
+  function tipoDaCasa(r, c) { var cr = r === 2 || r === 5, cc = c === 2 || c === 5; if (cr && cc) return "pilar"; if (r === 2 || c === 2) return "ida"; if (r === 5 || c === 5) return "volta"; return ""; }
+  function desenha(alvo, folha, opc) {
+    opc = opc || {}; alvo.textContent = "";
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      var el = document.createElement(opc.aoTocar ? "button" : "div"), t = tipoDaCasa(r, c);
+      el.className = "casa" + (t ? " " + t : "") + (opc.marca && opc.marca(r, c) ? " " + opc.marca(r, c) : "");
+      el.textContent = folha[r][c];
+      if (opc.aoTocar) { el.type = "button"; el.setAttribute("aria-label", "linha " + (r + 1) + ", coluna " + (c + 1) + ", valor " + folha[r][c]); el.onclick = opc.aoTocar.bind(null, r, c); }
+      alvo.appendChild(el);
+    }
+  }
+  function figura(nome, folha, opc) {
+    var f = document.createElement("figure"), cap = document.createElement("figcaption"), g = document.createElement("div");
+    cap.textContent = nome; g.className = "grade"; desenha(g, folha, opc); f.appendChild(cap); f.appendChild(g); return f;
+  }
+
+  // ---- o Mapa ----
+  var mapa = []; for (var i = 1; i <= 8; i++) { var l = []; for (var j = 1; j <= 8; j++) l.push((i * j) % 9 || 9); mapa.push(l); }
+  desenha($("grade-mapa"), mapa);
+  $("bt-implodir").onclick = function () { $("grade-mapa").classList.add("implodido"); };
+  $("bt-abrir").onclick = function () { $("grade-mapa").classList.remove("implodido"); };
+
+  // ---- criar ----
+  function mostraChave() {
+    var alvo = $("folhas-chave"); alvo.textContent = "";
+    chave.mexidas.forEach(function (f, k) {
+      alvo.appendChild(figura(NOMES[k], f, {
+        marca: function (r, c) { return f[r][c] !== chave.folhas[k][r][c] ? "mexida" : ""; },
+        aoTocar: function (r, c) { f[r][c] = f[r][c] % 9 + 1; mostraChave(); }
+      }));
+    });
+  }
+  function numeros(sem) { return C.emPalavras(sem, P).split(" ").map(function (w) { return String(P.indexOf(w) + 1).padStart(4, "0"); }).join(" "); }
+  function mostraGuardar() {
+    var t = aba === "folhas" ? C.textoDasFolhas(chave.folhas) : aba === "palavras" ? C.emPalavras(chave.semente, P) : numeros(chave.semente);
+    $("texto-guardar").value = t;
+    $("rot-guardar").textContent = aba === "folhas" ? "5 folhas de 8 por 8: as 3 da chave e as 2 de conferência" : aba === "palavras" ? "24 palavras em inglês, na ordem. São os mesmos 24 números, cada um trocado pela palavra dele no dicionário." : "24 números inteiros de 1 a 2048, na ordem. O último pedaço confere os outros.";
+    document.querySelectorAll(".abas button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.aba === aba)); });
+  }
+  function depois(f) { setTimeout(f, 30); }
+  $("bt-criar").onclick = function () {
+    var bt = this; bt.disabled = true; $("st-criar").textContent = "Montando a tabela pública e sorteando a chave…";
+    depois(function () {
+      var t0 = performance.now(), sem = C.sorteia(32), priv = C.daSemente(sem), fs = C.cincoFolhas(sem);
+      chave = { semente: sem, priv: priv, folhas: fs, mexidas: fs.map(function (f) { return f.map(function (l) { return l.slice(); }); }) };
+      $("numero-final").textContent = C.numeroFinal(priv.B);
+      $("area-chave").hidden = false; $("guardar").hidden = false; mostraChave(); mostraGuardar();
+      $("st-criar").textContent = "Chave criada em " + Math.round(performance.now() - t0) + " ms. Ela existe só nesta aba: se você fechar sem guardar, ela se perde.";
+      bt.disabled = false;
+    });
+  };
+  $("bt-desfazer").onclick = function () { chave.mexidas = chave.folhas.map(function (f) { return f.map(function (l) { return l.slice(); }); }); mostraChave(); };
+  document.querySelectorAll(".abas button").forEach(function (b) { b.onclick = function () { aba = b.dataset.aba; mostraGuardar(); }; });
+  $("bt-copiar").onclick = function () {
+    var ta = $("texto-guardar");
+    (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { $("st-guardar").textContent = "Copiado."; },
+      function () { ta.select(); $("st-guardar").textContent = "Selecionei o texto. Copie com Ctrl+C."; });
+  };
+  $("bt-baixar").onclick = function () {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("texto-guardar").value], { type: "text/plain" }));
+    a.download = "capsula-" + aba + ".txt"; document.body.appendChild(a); a.click(); a.remove(); $("st-guardar").textContent = "Arquivo capsula-" + aba + ".txt baixado.";
+  };
+
+  // ---- testar ----
+  function item(classe, titulo, texto, mono) {
+    var li = document.createElement("li"); li.className = classe; var b = document.createElement("b"); b.textContent = titulo + " "; li.appendChild(b);
+    var s = document.createElement("span"); if (mono) s.className = "mono"; s.textContent = texto; li.appendChild(s); $("resultado").appendChild(li);
+  }
+  function igual(a, b) { return C.hex(a) === C.hex(b); }
+  function testa(entrada) {
+    $("resultado").textContent = ""; $("folhas-testadas").textContent = ""; var sem = null, t = entrada.trim();
+    if (!t) { $("st-testar").textContent = "Cole as folhas, as palavras ou os números antes de conferir."; return; }
+    if (/[a-zA-Z]/.test(t)) {
+      var r = C.dasPalavras(t, P); if (r.erro) { item("ruim", "Palavras:", r.erro); return; }
+      sem = r.semente; item("bom", "Palavras:", "as 24 palavras conferem.");
+    } else if (t.split(/\s+/).length === 24) {
+      var ns = t.split(/\s+/).map(Number);
+      if (ns.some(function (n) { return !(n >= 1 && n <= 2048); })) { item("ruim", "Números:", "cada número precisa estar entre 1 e 2048."); return; }
+      var r2 = C.dasPalavras(ns.map(function (n) { return P[n - 1]; }).join(" "), P); if (r2.erro) { item("ruim", "Números:", "os números não conferem: algum está trocado ou fora de ordem."); return; }
+      sem = r2.semente; item("bom", "Números:", "os 24 números conferem.");
+    } else {
+      var cinco = C.folhasDoTexto(t);
+      if (!cinco) { item("ruim", "Entrada:", "não reconheci. Espero 5 folhas (320 números de 1 a 9), 24 palavras ou 24 números."); return; }
+      var rec = C.recupera(cinco);
+      (rec.estados || []).forEach(function (e, k) {
+        if (!e.folha) item("ruim", "Folha " + (k + 1) + ":", "estragada demais, sem conserto único. O programa não devolve chave errada.");
+        else if (e.estado === "ok") item("bom", "Folha " + (k + 1) + ":", "intacta.");
+        else item("bom", "Folha " + (k + 1) + ":", "tinha " + e.consertos + (e.consertos === 1 ? " casa errada e foi consertada." : " casas erradas e foi consertada."));
+      });
+      if (rec.erro) { if (!rec.estados || rec.estados.every(function (e) { return e.folha; })) item("ruim", "Folhas:", rec.erro); return; }
+      sem = rec.semente;
+      rec.folhas.forEach(function (f, k) { $("folhas-testadas").appendChild(figura(NOMES[k] + (k < 3 ? ", depois da conferência" : ""), f, { marca: function (r, c) { return f[r][c] !== cinco[k][r][c] ? "consertada" : ""; } })); });
+    }
+    var priv = C.daSemente(sem), nf = C.numeroFinal(priv.B), esp = $("esperado").value.replace(/\D/g, "");
+    item("bom", "Número final desta chave:", nf, true);
+    if (esp) item(esp === nf ? "bom" : "ruim", "Número esperado:", esp === nf ? "é o mesmo. A chave é a que você guardou." : "é diferente. Estas folhas são de outra chave.");
+    var t0 = performance.now(), tr = C.tranca(priv.B), t1 = performance.now(), ab = C.abre(priv, tr.pacote), t2 = performance.now();
+    item(igual(ab.segredo, tr.segredo) ? "bom" : "ruim", "Prova de posse:", "um segredo foi trancado com a chave pública (" + Math.round(t1 - t0) + " ms) e aberto com as folhas (" + Math.round(t2 - t1) + " ms). Segredo " + C.hex(tr.segredo) + (igual(ab.segredo, tr.segredo) ? ", igual dos dois lados." : ", DIFERENTE."));
+    var outra = C.daSemente(C.sorteia(32)), ab2 = C.abre(outra, tr.pacote);
+    item(!igual(ab2.segredo, tr.segredo) ? "bom" : "ruim", "Folhas de outra chave:", !igual(ab2.segredo, tr.segredo) ? "não abriram o segredo." : "ABRIRAM o segredo.");
+    var cx = tr.pacote.slice(); cx[Math.floor(Math.random() * cx.length)] ^= 1; var ab3 = C.abre(priv, cx);
+    item(!igual(ab3.segredo, tr.segredo) ? "bom" : "ruim", "Pacote com 1 bit adulterado:", !igual(ab3.segredo, tr.segredo) ? "foi recusado." : "FOI ACEITO.");
+  }
+  function roda(texto) {
+    var bt = $("bt-testar"); bt.disabled = true; $("st-testar").textContent = "Conferindo…";
+    depois(function () { try { testa(texto); $("st-testar").textContent = $("resultado").children.length ? "Resultado:" : $("st-testar").textContent; } catch (e) { $("st-testar").textContent = "Erro ao conferir: " + e.message; } bt.disabled = false; });
+  }
+  $("bt-testar").onclick = function () { roda($("texto-testar").value); };
+  $("bt-usar").onclick = function () {
+    if (!chave) { $("st-testar").textContent = "Crie uma chave no passo 1 primeiro."; return; }
+    $("texto-testar").value = C.textoDasFolhas(chave.mexidas); $("esperado").value = C.numeroFinal(chave.priv.B); roda($("texto-testar").value);
+  };
+  var lug = $("lugares");
+  for (var k = 0; k < 24; k++) {
+    var lb = document.createElement("label"), sp = document.createElement("span"), ip = document.createElement("input");
+    sp.textContent = String(k + 1).padStart(2, "0"); ip.type = "text"; ip.inputMode = "numeric"; ip.maxLength = 4; ip.id = "lugar-" + (k + 1); ip.setAttribute("aria-label", "número " + (k + 1) + " de 24");
+    ip.addEventListener("paste", function (e) {
+      var ns = (e.clipboardData.getData("text").match(/\d+/g) || []); if (ns.length < 2) return; e.preventDefault();
+      var todos = lug.querySelectorAll("input"), ini = Array.prototype.indexOf.call(todos, e.target);
+      ns.forEach(function (n, i) { if (todos[ini + i]) todos[ini + i].value = n; });
+    });
+    lb.appendChild(sp); lb.appendChild(ip); lug.appendChild(lb);
+  }
+  $("bt-lugares").onclick = function () {
+    var vs = Array.prototype.map.call(lug.querySelectorAll("input"), function (i) { return i.value.trim(); });
+    if (vs.some(function (v) { return !v; })) { $("resultado").textContent = ""; $("st-testar").textContent = "Faltam números: preencha os 24 lugares."; return; }
+    roda(vs.join(" "));
+  };
+  $("bt-preencher").onclick = function () {
+    if (!chave) { $("st-testar").textContent = "Crie uma chave no passo 1 primeiro."; return; }
+    numeros(chave.semente).split(" ").forEach(function (n, i) { $("lugar-" + (i + 1)).value = n; }); $("esperado").value = C.numeroFinal(chave.priv.B);
+  };
+  $("bt-arquivo").onclick = function () { $("arquivo").click(); };
+  $("arquivo").onchange = function () { var f = this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { $("texto-testar").value = rd.result; roda(rd.result); }; rd.readAsText(f); };
+
+  var m = location.hostname.match(/^([^.]+)\.github\.io$/), repo = location.pathname.split("/")[1];
+  if (m && repo) $("link-repo").href = "https://github.com/" + m[1] + "/" + repo;
+})();
+</script>
+</body>
+</html>
