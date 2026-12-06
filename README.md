@@ -1,0 +1,150 @@
+# Capsula
+
+**Capsula** (em português, Cápsula; o nome técnico é escrito sem acento) é um protótipo de estudo de chave pública e privada, criado por Carlos Eduardo (cedu360), que usa o **Mapa dos 9 Reinos** como formato, conferência e semente, e uma mistura com ruído como parte que dificulta a quebra.
+
+> **Aviso importante.** Isto é um **estudo**. Não foi analisado por especialistas em criptografia, o código é Python didático e **não deve ser usado para proteger nada de valor**. Este documento não afirma que o sistema é seguro, nem que resiste a computador quântico, nem que é mais forte que qualquer padrão. Ele descreve o desenho, o que foi testado e o que falta, para que outras pessoas possam examinar.
+
+## Página para testar
+
+A pasta `docs/` é uma página que roda inteira no navegador (GitHub Pages): mostra o Mapa, cria uma chave, mostra as folhas, guarda em três formatos e testa de novo, com conserto e prova de posse. Nada é enviado para servidor nenhum.
+
+## 1. A ideia em uma página
+
+- A pessoa guarda **3 folhas** no formato do Mapa dos 9 Reinos. Elas são o único segredo.
+- A pessoa entrega **1 número final** de 77 algarismos.
+- Todo o resto é público: o Mapa, as regras, a chave pública grande.
+- Com as 3 folhas a pessoa **abre segredos** trancados para ela e **prova que é ela**, sem mostrar as folhas.
+- A matriz por trás da chave **troca a cada época ou a cada conexão**, sem a pessoa trocar de folhas nem de número final.
+- As folhas **se consertam** se algumas casas forem copiadas errado.
+
+## 2. O Mapa dos 9 Reinos
+
+O Mapa é a tabuada reduzida pela raiz digital: a casa da linha `i`, coluna `j` vale `i x j`, somando os algarismos até sobrar um (o 9 faz o papel do zero).
+
+```
+1 2 | 3 | 4 5 | 6 | 7 8
+2 4 | 6 | 8 1 | 3 | 5 7
+-----------------------
+3 6 | 9 | 3 6 | 9 | 3 6
+-----------------------
+4 8 | 3 | 7 2 | 6 | 1 5
+5 1 | 6 | 2 7 | 3 | 8 4
+-----------------------
+6 3 | 9 | 6 3 | 9 | 6 3
+-----------------------
+7 5 | 3 | 1 8 | 6 | 4 2
+8 7 | 6 | 5 4 | 3 | 2 1
+```
+
+Propriedades observadas por Carlos e conferidas por programa:
+
+- **9 sub-reinos** (blocos 2 x 2), com os números 1, 2, 4, 5, 7, 8.
+- **Caminhos**: as fileiras 3 e 6 separam os reinos. O 3 é a ida, o 6 é a volta (3 + 6 = 9).
+- **4 pilares**: os quatro 9 centrais, nos cruzamentos dos caminhos.
+- **O caminho é a soma dos vizinhos**: a coluna 3 é a soma das colunas 1 e 2; a coluna 6 é a soma das colunas 7 e 8; as colunas 4 e 5 somam 9. Cada linha inteira soma 9. "As bordas se anulam."
+- **Implosão**: tirando os caminhos e os pilares sobram 36 casas, e o Mapa inteiro se refaz a partir delas.
+- **Espelho**: a metade de baixo é a de cima lida ao contrário; um quadrante refaz o Mapa inteiro.
+- **Jogo da velha**: a grade dos caminhos é a do jogo da velha; "três em linha" vira conferência.
+- **Andares**: um número maior que 9 volta para a mesma casa, um andar acima. O Mapa mostra a casa e esconde o andar.
+
+**O que o Mapa faz no sistema**: formato das folhas, conferência contra erro e semente da tabela pública. **O que ele não faz**: ele não é a parte que dificulta a quebra. Tudo que dependia só de somas e raízes digitais foi forjado em menos de 1 segundo nos testes iniciais.
+
+## 3. A parte que dificulta a quebra
+
+É a mesma ideia do andar escondido, em tamanho grande, com ruído. Pertence à família conhecida como LWE (Regev, 2005), na versão **sem estrutura em blocos**, com as medidas do FrodoKEM:
+
+| Nível | Matriz privada | Volta (q) | Ruído | Segredo | Chave pública | Pacote |
+|---|---|---|---|---|---|---|
+| 640 | 640 x 8 bits | 32.768 | 2,8 | 128 bits | 9.600 B | 9.720 B |
+| 976 | 976 x 8 bits | 65.536 | 2,3 | 192 bits | 15.616 B | 15.744 B |
+| 1344 | 1344 x 8 bits | 65.536 | 1,4 | 256 bits | 21.504 B | 21.632 B |
+
+- **Tabela pública `A`**: gerada por SHAKE-256 com o Mapa dos 9 Reinos como semente.
+- **Privada `S`**: matriz de bits. **Pública `B = A·S + ruído`**, com volta em `q`.
+- **Trancar**: quem tem `B` gera um pacote e um segredo. **Abrir**: quem tem `S` recupera o segredo.
+- **Segredo espalhado** e **pacote conferido** (transformação de Fujisaki-Okamoto com recusa implícita): pacote adulterado ou matriz com 1 bit errado dão um segredo sem relação com o verdadeiro.
+
+Escolha registrada: **não usar** a estrutura de blocos que giram do ML-KEM. A chave pública fica cerca de 12 vezes maior e não depende da aposta extra de que essa estrutura não ajuda o atacante.
+
+**Sobre computador quântico**: a mistura com ruído é a família de problema para a qual hoje não se conhece ataque quântico eficiente, e por isso os padrões novos a usam. A Capsula é uma **candidata em estudo** nessa família; chamá-la de pós-quântica como fato depende de análise de especialistas, que ainda não houve.
+
+**Diferenças em relação à família estudada, que são riscos em aberto**: a privada em bits (em vez de números pequenos sorteados), o ruído gerado de forma simplificada nas versões 4, 6 e 7 (a versão de referência usa tabela fixa sobre SHAKE-256), e nenhuma proteção contra vazamento por tempo de execução.
+
+## 4. A chave em folhas
+
+- **Privada**: uma semente de 32 bytes, escrita em 3 folhas 8 x 8 do Mapa (mais 2 de conferência). A matriz inteira é recriada da semente.
+- **Número final**: a impressão digital (SHAKE-256) da chave pública, ou o topo da árvore de pais e filhos quando há épocas. 32 bytes = 77 algarismos = 100 casas de reino.
+- **Conferência das folhas**:
+  - caminhos 3 e 6 conferem as linhas deitadas e em pé; pilares valem 9;
+  - diagonais do jogo da velha e um número de conferência final em folhas extras;
+  - resultado: 1 casa estragada por folha é consertada sempre; 2 casas, em 99,8% dos casos; acima disso o programa avisa e não devolve folha errada (0 consertos errados em 20.000 testes).
+- **Folha com a regra exata do Mapa** (caminho = soma dos vizinhos): o Mapa implodido abre de volta idêntico; a folha pode ser guardada só com os reinos (36 casas).
+
+### Três formas de guardar a mesma chave
+
+- **Folhas**: 3 da chave e 2 de conferência. São as únicas que se consertam.
+- **24 palavras**: mesmo formato do BIP39, com a lista pública do BIP39 em português (2.048 palavras, 11 bits cada). A conferência é própria (1 byte de SHAKE-256), então **não é intercambiável** com carteiras BIP39. Palavra errada ou fora de ordem é percebida, não consertada.
+- **24 números**: as mesmas 24 palavras, cada uma pelo seu número no dicionário (1 a 2048).
+
+## 5. Prova de posse
+
+Alguém tranca um segredo com a chave pública; só quem tem as 3 folhas devolve o segredo. Nos testes: com as folhas certas passa sempre; com folhas de outra chave, nunca. Exige ida e volta. **Não é assinatura.**
+
+## 6. A matriz troca, a chave da pessoa não
+
+- **Épocas**: semente da época = SHAKE-256(semente das folhas, número da época). Cada época tem matriz e chave pública novas; metade das casas muda, como em sorteio novo.
+- **Pais e filhos**: as impressões digitais das chaves públicas de todas as épocas são as folhas de uma árvore; cada par gera um pai, até sobrar o número final. Quem recebe a pública de uma época sobe a árvore e confere.
+- **Troca a cada conexão**: o dono usa uma época nova a cada tentativa; quem confere aceita uma janela de 8 à frente e nunca uma época velha. Fora da janela há **reencontro** com prova dobrada.
+- Simulação com 5%, 30%, 60% e 90% de pedidos perdidos: o dono nunca foi recusado. Conexões antigas repetidas por um espião: nenhuma aceita.
+- A chave pública de uma época futura só deve ser publicada quando a época começar.
+
+## 7. O que foi testado e o que não foi
+
+**Testado (funcionamento)**: trancar e abrir nos três níveis; recusa de pacote adulterado; detecção de chave pública trocada; conserto das folhas; implosão do Mapa; épocas; troca por conexão com falhas.
+
+**Não testado ou não feito**:
+
+- Nenhuma análise de segurança por especialista.
+- Nenhum ataque nos tamanhos reais da parte com ruído.
+- Um teste de ataque combinado ao desenho antigo (ponto + lacre) não foi executado.
+- Assinatura digital não existe no sistema.
+- O código não tem tempo constante nem gerador de ruído adequado para uso real.
+
+## 8. O que foi tentado e descartado
+
+- **Ponto HTRFS (somas, raízes digitais, quadrantes) como chave pública**: forjado em menos de 1 segundo, até com 1.024 bits.
+- **Lacre de soma com pesos (família SIS)**: resistiu aos ataques testados a partir de 8 somas, mas ficou de lado quando o desenho passou para a mistura com ruído.
+- **Estrutura em blocos que giram (a do ML-KEM)**: funciona e reduz a chave pública para 768 bytes, mas foi deixada de lado por decisão do autor.
+- **Esconder as regras do Mapa**: não protege. O sistema parte do princípio de que tudo é público, menos as 3 folhas.
+
+## 9. Como rodar
+
+Precisa de Python 3 e `numpy`.
+
+```
+pip install numpy
+python3 capsula_menu.py
+```
+
+No Windows, dois cliques em `Capsula - Testar Chave.bat`.
+
+| Arquivo | O que faz |
+|---|---|
+| `capsula_ref.py` | **versão de referência** (nível 640): ruído tirado do SHAKE-256 por tabela fixa, folhas, 24 palavras; grava `vetor_de_teste.json` |
+| `docs/` | a página; `docs/capsula.js` faz a mesma conta da referência (`node docs/teste_node.js` confere contra o vetor) |
+| `palavras.txt` | lista pública do BIP39 em português |
+| `capsula_menu.py` | menu: criar chave, ver folhas e número final, prova de posse, baterias |
+| `capsula_v4.py` | a chave nos três níveis, semente em folhas, impressão digital |
+| `capsula_v6_troca_de_matriz.py` | épocas e árvore de pais e filhos |
+| `capsula_v7_troca_por_conexao.py` | troca a cada conexão, janela e reencontro |
+| `folha_do_mapa.py`, `_v2.py`, `_v3.py` | folhas com caminhos, número de conferência e diagonais |
+| `folha_regra_do_mapa.py` | folha com a regra exata do Mapa, implodir e abrir |
+
+## 10. Autoria e créditos
+
+- **Mapa dos 9 Reinos, pais e filhos, HTRFS, folhas, caminhos, pilares, jogo da velha, implosão, épocas e troca por conexão**: ideias de Carlos Eduardo (cedu360).
+- **Lista de palavras**: BIP39, português.
+- **Mistura com ruído (LWE)**: Oded Regev, 2005. **Medidas dos níveis**: FrodoKEM. **Pacote conferido**: Fujisaki e Okamoto. **Árvore de pais e filhos sobre impressões digitais**: conhecida na literatura como árvore de Merkle. **SHAKE-256**: padrão SHA-3.
+- Programas e testes escritos com ajuda de IA (Claude), a pedido e sob direção do autor.
+
+Quem encontrar um erro ou um ataque: abra uma issue. É exatamente para isso que este estudo está público.
