@@ -89,11 +89,18 @@ def do_texto(txt):
         boas.append(h)
     return le_chave(boas, 32)
 
-PALAVRAS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "palavras.txt")).read().split()   # lista pública do BIP39 em português
+PALAVRAS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "palavras.txt")).read().split()   # lista pública do BIP39 em inglês
 def em_palavras(semente):
     """32 bytes + 1 byte de conferência (SHAKE-256) = 264 bits = 24 palavras de 11 bits. Mesmo formato do BIP39, conferência própria."""
     n = int.from_bytes(semente + H(b"palavras", semente).digest(1), "big")
     return " ".join(PALAVRAS[(n >> (11 * (23 - i))) & 2047] for i in range(24))
+def em_numeros(semente):
+    """as mesmas 24 posições, só com números inteiros de 1 a 2048 (não dependem de idioma)"""
+    return " ".join("%04d" % (PALAVRAS.index(p) + 1) for p in em_palavras(semente).split())
+def dos_numeros(texto):
+    n = texto.split()
+    if len(n) != 24 or any(not x.isdigit() or not 1 <= int(x) <= 2048 for x in n): return None
+    return das_palavras(" ".join(PALAVRAS[int(x) - 1] for x in n))
 def das_palavras(frase):
     p = frase.lower().split()
     if len(p) != 24 or any(x not in PALAVRAS for x in p): return None
@@ -108,7 +115,7 @@ if __name__ == "__main__":
     ss, c = tranca(A, B, mu); folhas, ext = em_folhas(semente); txt = texto_das_folhas(folhas, ext)
     frase = em_palavras(semente)
     assert abre(A, priv, c) == ss and do_texto(txt) == semente and das_palavras(frase) == semente
-    assert das_palavras(frase.replace(frase.split()[5], "zumbido", 1)) is None
+    assert das_palavras(frase.replace(frase.split()[5], "zoo", 1)) is None and dos_numeros(em_numeros(semente)) == semente
     ok = 0
     for _ in range(200):
         s = os.urandom(32); p, b = da_semente(A, s); x, y = tranca(A, b); ok += abre(A, p, y) == x
@@ -116,7 +123,7 @@ if __name__ == "__main__":
     vetor = {"semente": semente.hex(), "tabela_ruido": T_RUIDO, "A_inicio": [int(x) for x in A[0][:8]],
              "numero_final": str(int.from_bytes(digital(B), "big")), "digital": digital(B).hex(), "mu": mu.hex(),
              "pacote_shake": H(b"teste", c).digest(16).hex(), "segredo": ss.hex(),
-             "segredo_pacote_adulterado": abre(A, priv, bytes(cx)).hex(), "folhas": txt, "palavras": frase}
+             "segredo_pacote_adulterado": abre(A, priv, bytes(cx)).hex(), "folhas": txt, "palavras": frase, "numeros": em_numeros(semente)}
     json.dump(vetor, open("vetor_de_teste.json", "w"), indent=1, ensure_ascii=False)
-    print("24 palavras do vetor:", frase)
+    print("24 números do vetor :", em_numeros(semente)); print("24 palavras do vetor:", frase)
     print(f"200 chaves sorteadas: abriu {ok} de 200 | número final do vetor: {vetor['numero_final']}\nfolhas do vetor:\n{txt}")

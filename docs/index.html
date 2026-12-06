@@ -137,9 +137,9 @@ a { color: var(--ida); }
   <h2>Guarde a chave</h2>
   <p>As três formas abaixo guardam a mesma chave. Escolha a que for mais prática para você. Só as folhas se consertam sozinhas.</p>
   <div class="abas" role="tablist">
-    <button role="tab" aria-selected="true" data-aba="folhas">Folhas</button>
-    <button role="tab" aria-selected="false" data-aba="palavras">24 palavras</button>
-    <button role="tab" aria-selected="false" data-aba="numeros">24 números</button>
+    <button role="tab" aria-selected="true" data-aba="numeros">24 números</button>
+    <button role="tab" aria-selected="false" data-aba="folhas">Folhas</button>
+    <button role="tab" aria-selected="false" data-aba="palavras">24 palavras em inglês</button>
   </div>
   <label for="texto-guardar" class="status" id="rot-guardar"></label>
   <textarea id="texto-guardar" readonly spellcheck="false"></textarea>
@@ -150,8 +150,8 @@ a { color: var(--ida); }
 <section id="testar">
   <div class="passo">Passo 3</div>
   <h2>Teste de novo</h2>
-  <p>Cole aqui as folhas, as 24 palavras ou os 24 números que você guardou. A página confere, conserta o que der, refaz a chave e faz a prova de posse.</p>
-  <label for="texto-testar" class="status">Folhas, palavras ou números</label>
+  <p>Cole aqui os 24 números, as folhas ou as 24 palavras que você guardou. A página confere, conserta o que der, refaz a chave e faz a prova de posse.</p>
+  <label for="texto-testar" class="status">Números, folhas ou palavras</label>
   <textarea id="texto-testar" spellcheck="false" placeholder="Cole aqui o que você guardou"></textarea>
   <label for="esperado" class="status">Número final esperado (opcional, para conferir se a chave é a mesma)</label>
   <input type="text" id="esperado" spellcheck="false">
@@ -195,7 +195,7 @@ a { color: var(--ida); }
   var C = window.Capsula, P = window.CAPSULA_PALAVRAS, $ = function (id) { return document.getElementById(id); };
   var NOMES = ["Folha privada 1", "Folha privada 2", "Folha privada 3", "Conferência 1", "Conferência 2"];
   var chave = null;   // { semente, folhas (originais), mexidas (cópia editável), priv }
-  var aba = "folhas";
+  var aba = "numeros";
 
   function tipoDaCasa(r, c) { var cr = r === 2 || r === 5, cc = c === 2 || c === 5; if (cr && cc) return "pilar"; if (r === 2 || c === 2) return "ida"; if (r === 5 || c === 5) return "volta"; return ""; }
   function desenha(alvo, folha, opc) {
@@ -233,7 +233,7 @@ a { color: var(--ida); }
   function mostraGuardar() {
     var t = aba === "folhas" ? C.textoDasFolhas(chave.folhas) : aba === "palavras" ? C.emPalavras(chave.semente, P) : numeros(chave.semente);
     $("texto-guardar").value = t;
-    $("rot-guardar").textContent = aba === "folhas" ? "5 folhas de 8 por 8: as 3 da chave e as 2 de conferência" : aba === "palavras" ? "24 palavras, na ordem. A última parte confere as outras." : "24 números de 1 a 2048, na ordem. São as mesmas 24 palavras, pelo número de cada uma no dicionário.";
+    $("rot-guardar").textContent = aba === "folhas" ? "5 folhas de 8 por 8: as 3 da chave e as 2 de conferência" : aba === "palavras" ? "24 palavras em inglês, na ordem. São os mesmos 24 números, cada um trocado pela palavra dele no dicionário." : "24 números inteiros de 1 a 2048, na ordem. O último pedaço confere os outros.";
     document.querySelectorAll(".abas button").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.aba === aba)); });
   }
   function depois(f) { setTimeout(f, 30); }

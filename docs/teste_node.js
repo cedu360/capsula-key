@@ -13,7 +13,8 @@ const cx = tr.pacote.slice(); cx[77] ^= 4; eq("pacote adulterado", C.hex(C.abre(
 eq("folhas", C.textoDasFolhas(C.cincoFolhas(sem)), v.folhas);
 eq("24 palavras", C.emPalavras(sem, P), v.palavras);
 eq("palavras -> semente", C.hex(C.dasPalavras(v.palavras, P).semente), v.semente);
-eq("palavra trocada é recusada", !!C.dasPalavras(v.palavras.replace("inativo", "zumbido"), P).erro, true);
+eq("24 números", C.emPalavras(sem, P).split(" ").map(w => String(P.indexOf(w) + 1).padStart(4, "0")).join(" "), v.numeros);
+eq("palavra trocada é recusada", !!C.dasPalavras(v.palavras.split(" ").map((w, i) => i === 2 ? (w === "zoo" ? "able" : "zoo") : w).join(" "), P).erro, true);
 // folhas estragadas
 let um = 0, dois = 0, errado = 0; const R = 300, rnd = n => Math.floor(Math.random() * n);
 for (let i = 0; i < R; i++) for (const k of [1, 2]) {

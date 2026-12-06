@@ -6,7 +6,7 @@
 
 ## Página para testar
 
-A pasta `docs/` é uma página que roda inteira no navegador (GitHub Pages): mostra o Mapa, cria uma chave, mostra as folhas, guarda em três formatos e testa de novo, com conserto e prova de posse. Nada é enviado para servidor nenhum.
+A pasta `docs/` é uma página que roda inteira no navegador (GitHub Pages): mostra o Mapa, cria uma chave, mostra as folhas, guarda em três formatos (24 números, folhas ou 24 palavras) e testa de novo, com conserto e prova de posse. Nada é enviado para servidor nenhum.
 
 ## 1. A ideia em uma página
 
@@ -83,8 +83,8 @@ Escolha registrada: **não usar** a estrutura de blocos que giram do ML-KEM. A c
 ### Três formas de guardar a mesma chave
 
 - **Folhas**: 3 da chave e 2 de conferência. São as únicas que se consertam.
-- **24 palavras**: mesmo formato do BIP39, com a lista pública do BIP39 em português (2.048 palavras, 11 bits cada). A conferência é própria (1 byte de SHAKE-256), então **não é intercambiável** com carteiras BIP39. Palavra errada ou fora de ordem é percebida, não consertada.
-- **24 números**: as mesmas 24 palavras, cada uma pelo seu número no dicionário (1 a 2048).
+- **24 números**: inteiros de 1 a 2048, na ordem. É a forma principal: não depende de idioma. São 256 bits da semente mais 8 bits de conferência (SHAKE-256), divididos em 24 pedaços de 11 bits. Número errado ou fora de ordem é percebido, não consertado.
+- **24 palavras em inglês**: os mesmos 24 números, cada um trocado pela palavra de mesma posição na lista pública do BIP39 em inglês. O formato é o do BIP39, mas a conferência é própria, então **não é intercambiável** com carteiras BIP39.
 
 ## 5. Prova de posse
 
@@ -132,7 +132,7 @@ No Windows, dois cliques em `Capsula - Testar Chave.bat`.
 |---|---|
 | `capsula_ref.py` | **versão de referência** (nível 640): ruído tirado do SHAKE-256 por tabela fixa, folhas, 24 palavras; grava `vetor_de_teste.json` |
 | `docs/` | a página; `docs/capsula.js` faz a mesma conta da referência (`node docs/teste_node.js` confere contra o vetor) |
-| `palavras.txt` | lista pública do BIP39 em português |
+| `palavras.txt` | lista pública do BIP39 em inglês |
 | `capsula_menu.py` | menu: criar chave, ver folhas e número final, prova de posse, baterias |
 | `capsula_v4.py` | a chave nos três níveis, semente em folhas, impressão digital |
 | `capsula_v6_troca_de_matriz.py` | épocas e árvore de pais e filhos |
@@ -143,7 +143,7 @@ No Windows, dois cliques em `Capsula - Testar Chave.bat`.
 ## 10. Autoria e créditos
 
 - **Mapa dos 9 Reinos, pais e filhos, HTRFS, folhas, caminhos, pilares, jogo da velha, implosão, épocas e troca por conexão**: ideias de Carlos Eduardo (cedu360).
-- **Lista de palavras**: BIP39, português.
+- **Lista de palavras**: BIP39, inglês.
 - **Mistura com ruído (LWE)**: Oded Regev, 2005. **Medidas dos níveis**: FrodoKEM. **Pacote conferido**: Fujisaki e Okamoto. **Árvore de pais e filhos sobre impressões digitais**: conhecida na literatura como árvore de Merkle. **SHAKE-256**: padrão SHA-3.
 - Programas e testes escritos com ajuda de IA (Claude), a pedido e sob direção do autor.
 
