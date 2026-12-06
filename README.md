@@ -100,6 +100,28 @@ Alguém tranca um segredo com a chave pública; só quem tem as 3 folhas devolve
 - Simulação com 5%, 30%, 60% e 90% de pedidos perdidos: o dono nunca foi recusado. Conexões antigas repetidas por um espião: nenhuma aceita.
 - A chave pública de uma época futura só deve ser publicada quando a época começar.
 
+## 6.1 Assinatura (experimento)
+
+A prova de posse da seção 5 precisa de ida e volta: alguém manda um desafio e o dono responde. Para um registro público (um pagamento gravado em blocos, por exemplo) é preciso uma **assinatura**: uma prova que fica escrita e que qualquer pessoa confere depois, sozinha.
+
+`capsula_assinatura.py` faz essa assinatura a partir da mesma semente das 3 folhas (ou dos 24 números). Ela **não usa a mistura com ruído**. Usa só a mistura de mão única (SHAKE-256), com assinaturas de uso único amarradas por uma árvore de pais e filhos. É a mesma família dos padrões XMSS e LMS, que já existem; o que há de próprio aqui é só a ligação com as folhas.
+
+| | |
+|---|---|
+| Endereço público | 32 bytes (77 algarismos) |
+| Assinatura | 2.468 bytes |
+| Assinar / conferir | menos de 1 milésimo de segundo cada, em Python |
+| Assinaturas por carteira | 256 (árvore de altura 8; aumentável) |
+
+Testes do programa: mensagem trocada, assinatura de outra carteira, assinatura com um pedaço trocado e assinatura apresentada como sendo de outra vez são todas recusadas; 200 assinaturas seguidas conferem.
+
+Limites que precisam ser ditos:
+
+- **Cada vez só pode assinar uma coisa.** Toda assinatura leva o número da vez (0, 1, 2...). Assinar duas mensagens diferentes com a mesma vez entrega pedaços da chave. Quem refaz a carteira a partir dos 24 números precisa descobrir em que vez parou antes de assinar de novo.
+- **O número de assinaturas é limitado** pelo tamanho da árvore, escolhido na criação.
+- A assinatura é 38 vezes maior que uma Ed25519 (64 bytes).
+- É um experimento em Python, sem revisão de especialista. Num teste, as regras de uma blockchain de estudo aceitaram pagamentos e votos assinados só com ela e recusaram as tentativas de fraude; isso mostra que encaixa, não que é seguro. Nada aqui é uma moeda com valor.
+
 ## 7. O que foi testado e o que não foi
 
 **Testado (funcionamento)**: trancar e abrir nos três níveis; recusa de pacote adulterado; detecção de chave pública trocada; conserto das folhas; implosão do Mapa; épocas; troca por conexão com falhas.
@@ -139,6 +161,7 @@ No Windows, dois cliques em `Capsula - Testar Chave.bat`.
 | `capsula_v4.py` | a chave nos três níveis, semente em folhas, impressão digital |
 | `capsula_v6_troca_de_matriz.py` | épocas e árvore de pais e filhos |
 | `capsula_v7_troca_por_conexao.py` | troca a cada conexão, janela e reencontro |
+| `capsula_assinatura.py` | assinatura de uso único com árvore de pais e filhos (experimento) |
 | `folha_do_mapa.py`, `_v2.py`, `_v3.py` | folhas com caminhos, número de conferência e diagonais |
 | `folha_regra_do_mapa.py` | folha com a regra exata do Mapa, implodir e abrir |
 
