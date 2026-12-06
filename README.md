@@ -6,7 +6,9 @@
 
 ## Página para testar
 
-A pasta `docs/` é uma página que roda inteira no navegador (GitHub Pages): mostra o Mapa, cria uma chave, mostra as folhas, guarda em três formatos (24 números, folhas ou 24 palavras) e testa de novo, com conserto e prova de posse. Nada é enviado para servidor nenhum.
+**https://cedu360.github.io/capsula-key/**
+
+A pasta `docs/` é uma página que roda inteira no navegador (GitHub Pages): mostra o Mapa, cria uma chave, mostra as folhas, guarda em três formatos (24 números, folhas ou 24 palavras) e testa de novo, com conserto e prova de posse. Nada é enviado para servidor nenhum. A página no ar é servida pela branch `gh-pages`, que leva uma cópia de `docs/`.
 
 ## 1. A ideia em uma página
 
