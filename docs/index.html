@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Capsula · estudo aberto</title>
-<meta name="description" content="Capsula: um estudo de criptografia que virou uma rede de teste com moeda própria. Veja o projeto hoje e teste a chave guardada em folhas do Mapa dos 9 Reinos.">
+<title>Capsula · modelo de criptografia</title>
+<meta name="description" content="Capsula: um modelo de criptografia próprio, em estudo aberto. Árvores de pais e filhos para assinar, o Mapa dos 9 Reinos para trancar e abrir, e a tríade de árvores para guardar. A moeda CEDUCOIN é construída com ele.">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -104,29 +104,59 @@ a { color: var(--ida); }
 <div class="barra">
   <a class="marca" href="./"><img src="logo.svg" alt="">Capsula</a>
   <nav aria-label="Seções">
+    <a href="#modelo">As três peças</a>
+    <a href="tecnica.html">Página técnica</a>
     <a href="#hoje">O projeto hoje</a>
-    <a href="#caminho">O caminho</a>
     <a href="#mapa">A chave do Mapa</a>
     <a id="link-repo-topo" href="https://github.com/cedu360/capsula-key">Repositório</a>
   </nav>
 </div>
 
 <header class="topo">
-  <div class="selo">Estudo aberto · rede de teste</div>
-  <h1>Um estudo de chaves que virou uma rede com <em>moeda própria.</em></h1>
-  <p class="sub">A Capsula começou como uma chave guardada em folhas do Mapa dos 9 Reinos. Hoje também é uma rede de teste, com a moeda CEDUCOIN, uma carteira de 24 palavras e uma assinatura feita só com mistura.</p>
+  <div class="selo">Modelo de criptografia · estudo aberto</div>
+  <h1>Um modelo de criptografia próprio. <em>E uma moeda construída com ele.</em></h1>
+  <p class="sub">A Capsula é um modelo de criptografia. O RSA e as curvas elípticas, que protegem quase tudo hoje, caem diante de um computador quântico grande. A Capsula foi desenhada para não depender desse tipo de conta: assina com árvores de pais e filhos, tranca e abre com uma chave que nasce do Mapa dos 9 Reinos, e guarda a carteira numa tríade de árvores. A moeda CEDUCOIN e a rede de teste são construídas com ela.</p>
   <div class="acoes">
-    <a class="botao" href="https://no-capsula-production.up.railway.app/">Abrir o site da rede</a>
-    <a class="botao leve" href="https://no-capsula-production.up.railway.app/carteira.html">Como a carteira funciona</a>
+    <a class="botao" href="tecnica.html">Página técnica, conta por conta</a>
+    <a class="botao leve" href="https://no-capsula-production.up.railway.app/">Abrir o site da rede</a>
     <a class="botao leve" href="#mapa">Testar a chave do Mapa</a>
   </div>
   <div class="aviso"><strong>Isto é um estudo.</strong> A Capsula não foi analisada por especialistas em criptografia. As moedas da rede de teste não têm valor. Use esta página e o site para estudar e testar, e não para proteger dinheiro, senhas ou qualquer coisa de valor.</div>
 </header>
 
+<section id="modelo">
+  <div class="passo">A criptografia</div>
+  <h2>Três peças: assinar, trancar e guardar</h2>
+  <p>A Capsula não é só uma moeda. É um sistema de criptografia com três peças, e a moeda é a primeira coisa construída com ele.</p>
+  <div class="cartoes">
+    <div class="cartao">
+      <h3>Assinar: árvores de pais e filhos</h3>
+      <p>Os segredos viram correntes, as correntes viram folhas, e as folhas se juntam de duas em duas até o topo, que é a chave pública. A prova é feita só com a mistura SHAKE-256, sem curva elíptica e sem fatoração.</p>
+      <p>Na rede de teste: transações e blocos.</p>
+    </div>
+    <div class="cartao">
+      <h3>Trancar e abrir: o Mapa dos 9 Reinos</h3>
+      <p>Do Mapa nasce uma tabela pública de 640 por 640 números. A chave é essa tabela multiplicada por um segredo, mais um pouco de ruído, sem a estrutura em blocos do ML-KEM. A matriz troca a cada 7 dias.</p>
+      <p>Na rede de teste: mensagens entre carteiras.</p>
+    </div>
+    <div class="cartao">
+      <h3>Guardar: a tríade de árvores</h3>
+      <p>Três pontas secretas, guardadas em lugares diferentes. De cada ramo do triângulo nasce uma árvore de assinatura inteira, e os três topos se encontram no centro, que é o número público da carteira.</p>
+      <p>Protótipo: a rede ainda não usa.</p>
+    </div>
+    <div class="cartao">
+      <h3>Contra Shor e contra Grover</h3>
+      <p>O algoritmo de Shor derruba fatoração e curvas elípticas, e nenhuma das três peças usa essas contas. O de Grover corta a força de uma mistura pela metade, e por isso a assinatura trabalha com 256 bits.</p>
+      <p>É o objetivo do desenho, não um resultado provado.</p>
+    </div>
+  </div>
+  <p style="margin-top:14px">Cada peça está descrita conta por conta, com o código de referência e os vetores para conferir, na <a href="tecnica.html">página técnica</a>. O projeto é aberto para que qualquer pessoa possa usar, testar e apontar erros.</p>
+</section>
+
 <section id="hoje">
   <div class="passo">Dezembro de 2026</div>
   <h2>O projeto hoje</h2>
-  <p>Quatro partes já funcionam na rede de teste.</p>
+  <p>A primeira aplicação do modelo é uma rede de teste com moeda própria. Quatro partes já funcionam.</p>
   <div class="cartoes">
     <div class="cartao">
       <h3>A moeda</h3>
@@ -139,7 +169,7 @@ a { color: var(--ida); }
     </div>
     <div class="cartao">
       <h3>A carteira</h3>
-      <p>São 24 palavras. As chaves são calculadas no aparelho de quem usa, e a rede recebe só a chave pública e as assinaturas. Existe no site e num app para Android em versão beta.</p>
+      <p>São 24 palavras, e delas saem duas chaves: a de assinar e a de trancar e abrir. As duas são calculadas no aparelho de quem usa, e a rede recebe só as chaves públicas e as assinaturas. Existe no site e num app para Android em versão beta.</p>
     </div>
     <div class="cartao">
       <h3>Os nós</h3>
@@ -160,9 +190,9 @@ a { color: var(--ida); }
     <tr><td>A chave do Mapa</td><td>Chave de trancar e abrir, guardada em 3 folhas do Mapa dos 9 Reinos. Usa mistura com ruído, sem estrutura em blocos.</td><td>Nesta página. Na rede de teste, tranca as mensagens entre carteiras</td></tr>
     <tr><td>Assinatura com contador</td><td>Primeira assinatura só com mistura. Cada assinatura gastava uma folha da árvore, em ordem, e a carteira tinha de lembrar a última.</td><td>Experimento neste repositório</td></tr>
     <tr><td>Assinatura sem contador</td><td>A mensagem sorteia o lugar entre 2 elevado a 68. Nada para lembrar entre uma assinatura e outra. É a da moeda.</td><td>Rede de teste</td></tr>
-    <tr><td>Tríade</td><td>Carteira guardada em três partes, em que duas bastam para assinar.</td><td>Protótipo, fora da rede</td></tr>
+    <tr><td>Tríade de árvores</td><td>Três pontas secretas, uma árvore de assinatura inteira em cada ramo, e os topos num centro público. Com as árvores nos lados, duas pontas bastam para assinar.</td><td>Protótipo neste repositório, fora da rede</td></tr>
   </table></div>
-  <p style="margin-top:14px">A explicação completa da assinatura da moeda, com figuras e com os limites, está em <a href="https://no-capsula-production.up.railway.app/carteira.html">Como a carteira funciona</a>.</p>
+  <p style="margin-top:14px">A explicação com figuras está em <a href="https://no-capsula-production.up.railway.app/carteira.html">Como a carteira funciona</a>, e as contas exatas na <a href="tecnica.html">página técnica</a>.</p>
 </section>
 
 <div class="divisa">
@@ -263,7 +293,7 @@ a { color: var(--ida); }
 </section>
 
 <footer>
-  <p>Capsula é um estudo criado por Carlos Eduardo. A parte do Mapa nesta página faz as mesmas contas do programa em Python do repositório: folhas criadas aqui abrem lá, e as de lá abrem aqui. Quem encontrar um erro ou um ataque pode abrir uma issue.</p>
+  <p>Capsula é um modelo de criptografia em estudo, criado por Carlos Eduardo. A parte do Mapa nesta página faz as mesmas contas do programa em Python do repositório: folhas criadas aqui abrem lá, e as de lá abrem aqui. Quem encontrar um erro ou um ataque pode abrir uma issue.</p>
 </footer>
 </div>
 

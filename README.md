@@ -1,6 +1,12 @@
 # Capsula
 
-**Capsula** (em português, Cápsula; o nome técnico é escrito sem acento) é um protótipo de estudo de chave pública e privada, criado por Carlos Eduardo (cedu360), que usa o **Mapa dos 9 Reinos** como formato, conferência e semente, e uma mistura com ruído como parte que dificulta a quebra.
+**Capsula** (em português, Cápsula; o nome técnico é escrito sem acento) é um **modelo de criptografia** em estudo, criado por Carlos Eduardo (cedu360). O RSA e as curvas elípticas, que protegem quase tudo hoje, caem diante de um computador quântico grande (algoritmo de Shor). A Capsula foi desenhada para não depender desse tipo de conta. Ela tem três peças:
+
+- **Assinar**: árvores de pais e filhos, feitas só com a mistura SHAKE-256 (seção 6.1).
+- **Trancar e abrir**: uma chave de matriz com ruído, sem blocos, cuja tabela pública nasce do **Mapa dos 9 Reinos** (seções 2 a 6).
+- **Guardar**: a **tríade de árvores**, três pontas secretas com uma árvore de assinatura inteira em cada ramo e os topos num centro público (`triade_capsula.py`, protótipo).
+
+A moeda CEDUCOIN e a sua rede de teste são construídas com esse modelo. Resistir a Shor e a Grover é o objetivo do desenho, não um resultado provado.
 
 > **Aviso importante.** Isto é um **estudo**. Não foi analisado por especialistas em criptografia, o código é Python didático e **não deve ser usado para proteger nada de valor**. Este documento não afirma que o sistema é seguro, nem que resiste a computador quântico, nem que é mais forte que qualquer padrão. Ele descreve o desenho, o que foi testado e o que falta, para que outras pessoas possam examinar.
 
@@ -12,7 +18,7 @@ A pasta `docs/` é uma página que roda inteira no navegador (GitHub Pages): apr
 
 ## O projeto hoje (dezembro de 2026)
 
-O estudo deste repositório seguiu adiante e virou uma rede de teste com moeda própria:
+A primeira aplicação do modelo é uma rede de teste com moeda própria:
 
 - **A moeda**: a CEDUCOIN roda numa blockchain própria, em rede de teste. As moedas não têm valor.
 - **A assinatura da moeda**: só com a mistura SHAKE-256, sem curva elíptica e **sem contador**. Chave pública de 32 bytes, assinatura de 49.925 bytes. Segue o desenho da família SPHINCS+, que o NIST padronizou como SLH-DSA (FIPS 205), com formato próprio. Não é o padrão e não passou por revisão de especialista. É a que está em `capsula_assinatura.py` (seção 6.1), que substituiu o experimento antigo com contador.
@@ -21,7 +27,9 @@ O estudo deste repositório seguiu adiante e virou uma rede de teste com moeda p
 
 Site da rede de teste: **https://no-capsula-production.up.railway.app**
 
-Explicação da carteira e da assinatura, passo a passo: **https://no-capsula-production.up.railway.app/carteira.html**
+Explicação da carteira, passo a passo e com figuras: **https://no-capsula-production.up.railway.app/carteira.html**
+
+Página técnica, conta por conta, para refazer e conferir: **https://cedu360.github.io/capsula-key/tecnica.html**
 
 O que continua valendo neste repositório é a chave de trancar e abrir guardada em folhas do Mapa, descrita abaixo. Ela não é a chave que assina na moeda. Na rede de teste, a mesma conta (nível 640, com a matriz trocada a cada 7 dias) tranca as mensagens entre carteiras; as transações e os blocos não passam por ela.
 
@@ -165,7 +173,7 @@ Limites que precisam ser ditos:
 
 ## 9. Como rodar
 
-Precisa de Python 3 e `numpy`.
+Precisa de Python 3. O `numpy` só é usado pelo menu e pelos estudos antigos (`capsula_ref.py`, `capsula_v4.py` a `v7`); a assinatura, a chave de trancar da rede e a tríade rodam só com a biblioteca padrão.
 
 ```
 pip install numpy
@@ -186,6 +194,9 @@ No Windows, dois cliques em `Capsula - Testar Chave.bat`.
 | `capsula_assinatura.py` | assinatura sem contador, a mesma da moeda de teste (`python3 capsula_assinatura.py` faz uma demonstração) |
 | `conferir_assinatura.py`, `vetores_assinatura.json` | confere a assinatura byte a byte contra os vetores da moeda |
 | `ASSINATURA.md` | formato exato da assinatura, para outra linguagem |
+| `capsula_tranca.py` | a chave de trancar como roda na rede de teste: nível 640, só biblioteca padrão, com a troca de matriz a cada 7 dias |
+| `TRANCA.md`, `vetores_tranca.json`, `conferir_tranca.py` | formato exato da chave de trancar e das mensagens entre carteiras, vetores e conferência |
+| `triade_capsula.py` | tríade de árvores (protótipo, fora da rede): `python3 triade_capsula.py` monta, assina com duas pontas e confere |
 | `folha_do_mapa.py`, `_v2.py`, `_v3.py` | folhas com caminhos, número de conferência e diagonais |
 | `folha_regra_do_mapa.py` | folha com a regra exata do Mapa, implodir e abrir |
 
