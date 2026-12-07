@@ -23,7 +23,7 @@ Site da rede de teste: **https://no-capsula-production.up.railway.app**
 
 Explicação da carteira e da assinatura, passo a passo: **https://no-capsula-production.up.railway.app/carteira.html**
 
-O que continua valendo neste repositório é a chave de trancar e abrir guardada em folhas do Mapa, descrita abaixo. Ela não é a chave da moeda.
+O que continua valendo neste repositório é a chave de trancar e abrir guardada em folhas do Mapa, descrita abaixo. Ela não é a chave que assina na moeda. Na rede de teste, a mesma conta (nível 640, com a matriz trocada a cada 7 dias) tranca as mensagens entre carteiras; as transações e os blocos não passam por ela.
 
 ## 1. A ideia em uma página
 
