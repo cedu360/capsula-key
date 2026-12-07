@@ -15,7 +15,7 @@ A pasta `docs/` é uma página que roda inteira no navegador (GitHub Pages): apr
 O estudo deste repositório seguiu adiante e virou uma rede de teste com moeda própria:
 
 - **A moeda**: a CEDUCOIN roda numa blockchain própria, em rede de teste. As moedas não têm valor.
-- **A assinatura da moeda**: só com a mistura SHAKE-256, sem curva elíptica e **sem contador**. Chave pública de 32 bytes, assinatura de 49.925 bytes. Segue o desenho da família SPHINCS+, que o NIST padronizou como SLH-DSA (FIPS 205), com formato próprio. Não é o padrão e não passou por revisão de especialista. Ela substitui o experimento com contador da seção 6.1, que continua aqui como registro.
+- **A assinatura da moeda**: só com a mistura SHAKE-256, sem curva elíptica e **sem contador**. Chave pública de 32 bytes, assinatura de 49.925 bytes. Segue o desenho da família SPHINCS+, que o NIST padronizou como SLH-DSA (FIPS 205), com formato próprio. Não é o padrão e não passou por revisão de especialista. É a que está em `capsula_assinatura.py` (seção 6.1), que substituiu o experimento antigo com contador.
 - **A carteira**: 24 palavras. As chaves são calculadas no aparelho de quem usa. Existe no site da rede e num app para Android em versão beta.
 - **Os nós**: a rede foi feita para outras pessoas rodarem nós. Hoje há um validador, e a meta é chegar a quatro.
 
