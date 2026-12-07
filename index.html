@@ -3,41 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Capsula</title>
-<meta name="description" content="Capsula: protótipo de estudo de chave pública e privada guardada em folhas do Mapa dos 9 Reinos. Crie, guarde e teste as suas folhas no navegador.">
+<title>Capsula · estudo aberto</title>
+<meta name="description" content="Capsula: um estudo de criptografia que virou uma rede de teste com moeda própria. Veja o projeto hoje e teste a chave guardada em folhas do Mapa dos 9 Reinos.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* layout: uma coluna de leitura; a grade 8x8 do Mapa é o motivo visual que se repete em todas as seções */
 :root {
-  --fundo: #f2f4f6; --papel: #ffffff; --tinta: #14202b; --suave: #5b6976; --linha: #d5dbe1;
-  --reino: #e9edf1; --ida: #0f8a7e; --volta: #c57a12; --pilar: #14202b; --pilar-texto: #ffffff;
-  --alerta-fundo: #fff4d6; --alerta-borda: #d9a521; --bom: #12804a; --ruim: #b3261e; --mexida: #f3c4bf; --consertada: #bfe6cf;
-  --titulo: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --texto: "Inter", "Segoe UI", system-ui, sans-serif; --num: "JetBrains Mono", ui-monospace, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #0f161c; --papel: #17212a; --tinta: #e6edf2; --suave: #9aa8b4; --linha: #2b3944;
-    --reino: #22303b; --ida: #35c2b3; --volta: #eba63c; --pilar: #e6edf2; --pilar-texto: #0f161c;
-    --alerta-fundo: #33290c; --alerta-borda: #a67c12; --bom: #4ecb8b; --ruim: #ff8a80; --mexida: #6b2a25; --consertada: #1d5a3a;
-    color-scheme: dark;
-  }
+  --fundo: #091023; --papel: #0f1830; --tinta: #f0f4ff; --suave: #9aa9c6; --linha: rgba(140, 184, 255, 0.16);
+  --reino: #17254a; --ida: #8ce8ff; --volta: #ffb86b; --pilar: #f0f4ff; --pilar-texto: #091023;
+  --alerta-fundo: rgba(255, 184, 107, 0.08); --alerta-borda: rgba(255, 184, 107, 0.4); --bom: #34d399; --ruim: #f87171; --mexida: #6b2a25; --consertada: #1d5a3a;
+  --azul: #5a8bff; --azul-fundo: rgba(90, 139, 255, 0.14);
+  --titulo: "Inter", "Segoe UI", system-ui, sans-serif; --texto: "Inter", "Segoe UI", system-ui, sans-serif; --num: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.6 var(--texto); }
+body { margin: 0; background: var(--fundo) radial-gradient(ellipse 1050px 680px at 50% -12%, rgba(90, 139, 255, 0.22) 0%, transparent 62%) no-repeat; color: var(--tinta); font: 16px/1.6 var(--texto); }
 .miolo { max-width: 860px; margin: 0 auto; padding-block: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-header.topo { padding-block: 44px 20px; }
-h1 { font: 700 clamp(2.4rem, 7vw, 3.6rem)/1 var(--titulo); margin: 0 0 10px; letter-spacing: -0.02em; }
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 18px; border-bottom: 1px solid var(--linha); }
+.barra .marca { display: flex; align-items: center; gap: 10px; font: 700 1.15rem var(--titulo); color: var(--tinta); text-decoration: none; }
+.barra .marca img { width: 34px; height: 34px; }
+.barra nav { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .92rem; }
+.barra nav a { color: var(--suave); text-decoration: none; }
+.barra nav a:hover { color: var(--tinta); }
+header.topo { padding-block: 48px 20px; }
+.selo { display: inline-flex; align-items: center; gap: 8px; font: 600 .74rem var(--num); letter-spacing: .1em; text-transform: uppercase; color: var(--ida); border: 1px solid rgba(140, 232, 255, 0.28); background: var(--azul-fundo); border-radius: 999px; padding: 5px 12px; margin-bottom: 18px; }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
+a.botao { display: inline-flex; align-items: center; font: 600 .95rem var(--texto); border-radius: 10px; padding: 11px 18px; text-decoration: none; color: #fff; background: linear-gradient(135deg, #5a8bff, #2d5bff); border: 1px solid rgba(118, 164, 255, 0.5); }
+a.botao.leve { background: rgba(22, 36, 71, 0.5); color: var(--tinta); border-color: var(--linha); }
+a.botao:focus-visible, .barra a:focus-visible { outline: 3px solid var(--ida); outline-offset: 2px; }
+.cartoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.cartao { border: 1px solid var(--linha); border-radius: 10px; padding: 16px; background: rgba(9, 16, 35, 0.5); }
+.cartao h3 { margin: 0 0 6px; font-weight: 650; }
+.cartao p { margin: 0; color: var(--suave); font-size: .95rem; }
+.cartao p + p { margin-top: 8px; }
+.divisa { margin: 44px 0 4px; }
+.divisa h2 { font-size: 1.9rem; }
+.divisa p { color: var(--suave); }
+@media (max-width: 700px) { .cartoes { grid-template-columns: minmax(0, 1fr); } }
+h1 { font: 800 clamp(2.3rem, 6.4vw, 3.5rem)/1.05 var(--titulo); margin: 0 0 14px; letter-spacing: -0.035em; text-wrap: balance; }
+h1 em { font-style: normal; background: linear-gradient(135deg, #8ce8ff, #5a8bff 60%, #3b68f5); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 h2 { font: 700 1.55rem/1.2 var(--titulo); margin: 0 0 6px; text-wrap: balance; }
-h3 { font: 500 1.05rem/1.3 var(--titulo); margin: 18px 0 6px; }
+h3 { font: 600 1.05rem/1.3 var(--titulo); margin: 18px 0 6px; }
 p { margin: 0 0 12px; max-width: 66ch; }
 .sub { color: var(--suave); font-size: 1.1rem; max-width: 60ch; }
 .aviso { background: var(--alerta-fundo); border: 1px solid var(--alerta-borda); border-radius: 8px; padding: 12px 14px; margin: 18px 0 0; }
 .aviso strong { font-family: var(--titulo); }
 section { background: var(--papel); border: 1px solid var(--linha); border-radius: 12px; padding: 22px; margin: 18px 0; }
 .passo { font: 600 .75rem var(--num); letter-spacing: .12em; text-transform: uppercase; color: var(--suave); margin-bottom: 4px; }
-button { font: 600 .95rem var(--texto); border: 1px solid var(--tinta); background: var(--tinta); color: var(--papel); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
-button.leve { background: transparent; color: var(--tinta); border-color: var(--linha); }
+button { font: 600 .95rem var(--texto); border: 1px solid rgba(118, 164, 255, 0.5); background: linear-gradient(135deg, #5a8bff, #2d5bff); color: #fff; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+button.leve { background: rgba(22, 36, 71, 0.5); color: var(--tinta); border-color: var(--linha); }
 button:focus-visible, textarea:focus-visible, input:focus-visible, .casa:focus-visible { outline: 3px solid var(--ida); outline-offset: 2px; }
 button:disabled { opacity: .5; cursor: wait; }
 .botoes { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
@@ -67,7 +83,7 @@ textarea { min-height: 150px; resize: vertical; }
 .lugares input { width: 100%; min-width: 0; font: 600 .95rem var(--num); background: var(--fundo); color: var(--tinta); border: 1px solid var(--linha); border-radius: 6px; padding: 7px 8px; }
 .abas { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; }
 .abas button { background: transparent; color: var(--suave); border-color: var(--linha); padding: 6px 12px; }
-.abas button[aria-selected=true] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.abas button[aria-selected=true] { background: var(--tinta); color: var(--fundo); border-color: var(--tinta); }
 .lista { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
 .lista li { padding: 8px 12px; border-radius: 8px; background: var(--fundo); border-left: 4px solid var(--linha); }
 .lista li.bom { border-left-color: var(--bom); } .lista li.ruim { border-left-color: var(--ruim); }
@@ -85,11 +101,75 @@ a { color: var(--ida); }
 <body>
 <div class="miolo">
 
+<div class="barra">
+  <a class="marca" href="./"><img src="logo.svg" alt="">Capsula</a>
+  <nav aria-label="Seções">
+    <a href="#hoje">O projeto hoje</a>
+    <a href="#caminho">O caminho</a>
+    <a href="#mapa">A chave do Mapa</a>
+    <a id="link-repo-topo" href="https://github.com/cedu360/capsula-key">Repositório</a>
+  </nav>
+</div>
+
 <header class="topo">
-  <h1>Capsula</h1>
-  <p class="sub">Uma chave privada guardada em 3 folhas do Mapa dos 9 Reinos, uma chave pública resumida em 1 número, e um jeito de provar que a chave é sua sem mostrar as folhas.</p>
-  <div class="aviso"><strong>Isto é um estudo.</strong> A Capsula não foi analisada por especialistas em criptografia. Use esta página para estudar e testar. Não use uma chave criada aqui para proteger dinheiro, senhas ou qualquer coisa de valor.</div>
+  <div class="selo">Estudo aberto · rede de teste</div>
+  <h1>Um estudo de chaves que virou uma rede com <em>moeda própria.</em></h1>
+  <p class="sub">A Capsula começou como uma chave guardada em folhas do Mapa dos 9 Reinos. Hoje também é uma rede de teste, com a moeda CEDUCOIN, uma carteira de 24 palavras e uma assinatura feita só com mistura.</p>
+  <div class="acoes">
+    <a class="botao" href="https://no-capsula-production.up.railway.app/">Abrir o site da rede</a>
+    <a class="botao leve" href="https://no-capsula-production.up.railway.app/carteira.html">Como a carteira funciona</a>
+    <a class="botao leve" href="#mapa">Testar a chave do Mapa</a>
+  </div>
+  <div class="aviso"><strong>Isto é um estudo.</strong> A Capsula não foi analisada por especialistas em criptografia. As moedas da rede de teste não têm valor. Use esta página e o site para estudar e testar, e não para proteger dinheiro, senhas ou qualquer coisa de valor.</div>
 </header>
+
+<section id="hoje">
+  <div class="passo">Dezembro de 2026</div>
+  <h2>O projeto hoje</h2>
+  <p>Quatro partes já funcionam na rede de teste.</p>
+  <div class="cartoes">
+    <div class="cartao">
+      <h3>A moeda</h3>
+      <p>A CEDUCOIN roda numa blockchain própria. Um validador fecha os blocos, e qualquer pessoa pode conferir a cadeia inteira pelo site.</p>
+    </div>
+    <div class="cartao">
+      <h3>A assinatura</h3>
+      <p>Cada transação é assinada só com a mistura SHAKE-256, sem curva elíptica e sem contador. Chave pública de 32 bytes, assinatura de 49.925 bytes.</p>
+      <p>Segue o desenho da família SPHINCS+, que o NIST padronizou como SLH-DSA, com formato próprio. Não é o padrão.</p>
+    </div>
+    <div class="cartao">
+      <h3>A carteira</h3>
+      <p>São 24 palavras. As chaves são calculadas no aparelho de quem usa, e a rede recebe só a chave pública e as assinaturas. Existe no site e num app para Android em versão beta.</p>
+    </div>
+    <div class="cartao">
+      <h3>Os nós</h3>
+      <p>A rede foi feita para outras pessoas rodarem nós. A meta é chegar a quatro validadores de pessoas diferentes, para nenhum decidir sozinho.</p>
+    </div>
+  </div>
+  <div class="acoes">
+    <a class="botao leve" href="https://no-capsula-production.up.railway.app/#no">Como ser um nó</a>
+    <a class="botao leve" href="https://no-capsula-production.up.railway.app/#app">Baixar o app para Android</a>
+  </div>
+</section>
+
+<section id="caminho">
+  <div class="passo">Do começo até aqui</div>
+  <h2>O caminho</h2>
+  <div class="rola"><table>
+    <tr><th>Etapa</th><th>O que é</th><th>Onde está</th></tr>
+    <tr><td>A chave do Mapa</td><td>Chave de trancar e abrir, guardada em 3 folhas do Mapa dos 9 Reinos. Usa mistura com ruído, sem estrutura em blocos.</td><td>Nesta página. Na rede de teste, tranca as mensagens entre carteiras</td></tr>
+    <tr><td>Assinatura com contador</td><td>Primeira assinatura só com mistura. Cada assinatura gastava uma folha da árvore, em ordem, e a carteira tinha de lembrar a última.</td><td>Experimento neste repositório</td></tr>
+    <tr><td>Assinatura sem contador</td><td>A mensagem sorteia o lugar entre 2 elevado a 68. Nada para lembrar entre uma assinatura e outra. É a da moeda.</td><td>Rede de teste</td></tr>
+    <tr><td>Tríade</td><td>Carteira guardada em três partes, em que duas bastam para assinar.</td><td>Protótipo, fora da rede</td></tr>
+  </table></div>
+  <p style="margin-top:14px">A explicação completa da assinatura da moeda, com figuras e com os limites, está em <a href="https://no-capsula-production.up.railway.app/carteira.html">Como a carteira funciona</a>.</p>
+</section>
+
+<div class="divisa">
+  <div class="passo">O estudo original</div>
+  <h2>A chave guardada em folhas do Mapa</h2>
+  <p>Uma chave privada guardada em 3 folhas do Mapa dos 9 Reinos, uma chave pública resumida em 1 número, e um jeito de provar que a chave é sua sem mostrar as folhas. Roda inteira no seu navegador. É a chave de trancar e abrir do estudo. Na rede de teste, a mesma conta tranca as mensagens entre carteiras, com a matriz trocada a cada 7 dias. Quem assina as transações é outra chave.</p>
+</div>
 
 <section id="mapa">
   <div class="passo">O ponto de partida</div>
@@ -183,7 +263,7 @@ a { color: var(--ida); }
 </section>
 
 <footer>
-  <p>Capsula é um protótipo de estudo criado por Carlos Eduardo. Esta página faz as mesmas contas do programa em Python do repositório: folhas criadas aqui abrem lá, e as de lá abrem aqui. Quem encontrar um erro ou um ataque pode abrir uma issue.</p>
+  <p>Capsula é um estudo criado por Carlos Eduardo. A parte do Mapa nesta página faz as mesmas contas do programa em Python do repositório: folhas criadas aqui abrem lá, e as de lá abrem aqui. Quem encontrar um erro ou um ataque pode abrir uma issue.</p>
 </footer>
 </div>
 
