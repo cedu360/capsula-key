@@ -8,7 +8,22 @@
 
 **https://cedu360.github.io/capsula-key/**
 
-A pasta `docs/` é uma página que roda inteira no navegador (GitHub Pages): mostra o Mapa, cria uma chave, mostra as folhas, guarda em três formatos (24 números, folhas ou 24 palavras) e testa de novo, com conserto e prova de posse. Nada é enviado para servidor nenhum. A página no ar é servida pela branch `gh-pages`, que leva uma cópia de `docs/`.
+A pasta `docs/` é uma página que roda inteira no navegador (GitHub Pages): apresenta o projeto como está hoje, mostra o Mapa, cria uma chave, mostra as folhas, guarda em três formatos (24 números, folhas ou 24 palavras) e testa de novo, com conserto e prova de posse. Nada é enviado para servidor nenhum. A página no ar é servida pela branch `gh-pages`, que leva uma cópia de `docs/`.
+
+## O projeto hoje (dezembro de 2026)
+
+O estudo deste repositório seguiu adiante e virou uma rede de teste com moeda própria:
+
+- **A moeda**: a CEDUCOIN roda numa blockchain própria, em rede de teste. As moedas não têm valor.
+- **A assinatura da moeda**: só com a mistura SHAKE-256, sem curva elíptica e **sem contador**. Chave pública de 32 bytes, assinatura de 49.925 bytes. Segue o desenho da família SPHINCS+, que o NIST padronizou como SLH-DSA (FIPS 205), com formato próprio. Não é o padrão e não passou por revisão de especialista. Ela substitui o experimento com contador da seção 6.1, que continua aqui como registro.
+- **A carteira**: 24 palavras. As chaves são calculadas no aparelho de quem usa. Existe no site da rede e num app para Android em versão beta.
+- **Os nós**: a rede foi feita para outras pessoas rodarem nós. Hoje há um validador, e a meta é chegar a quatro.
+
+Site da rede de teste: **https://no-capsula-production.up.railway.app**
+
+Explicação da carteira e da assinatura, passo a passo: **https://no-capsula-production.up.railway.app/carteira.html**
+
+O que continua valendo neste repositório é a chave de trancar e abrir guardada em folhas do Mapa, descrita abaixo. Ela não é a chave que assina na moeda. Na rede de teste, a mesma conta (nível 640, com a matriz trocada a cada 7 dias) tranca as mensagens entre carteiras; as transações e os blocos não passam por ela.
 
 ## 1. A ideia em uma página
 
