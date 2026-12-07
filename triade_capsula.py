@@ -1,12 +1,14 @@
-"""Tríade Capsula: três pontas, um centro. ESTUDO, fora da rede.
+"""Tríade Capsula: três pontas, um centro. ESTUDO.
 
 Ideia de Carlos Eduardo: as três folhas que ficam com a pessoa são as três pontas de um
 triângulo, as árvores de assinatura nascem delas e se encontram num ponto só, o
 centro, que é o número público (vira o endereço CAPS).
 
-Este arquivo NÃO faz parte das regras da rede. Ele usa a assinatura que a rede
-usa hoje (capsula_assinatura.py, sem contador) como peça pronta e
-só acrescenta o triângulo por cima. Nada aqui muda o formato da assinatura.
+Na rede de teste, o endereço de cada carteira sai do centro de uma tríade que
+nasce das 24 palavras (ver TRIADE.md e as funções pontas_da_seed, criar_da_seed e
+assinar_da_seed, no fim deste arquivo). Este arquivo usa a assinatura da rede
+(capsula_assinatura.py, sem contador) como peça pronta e só acrescenta o triângulo
+por cima. Nada aqui muda o formato da assinatura.
 
 Dois modos
   LADOS  (2 de 3)  cada árvore nasce de um LADO do triângulo, isto é, de duas
@@ -273,6 +275,46 @@ def pontas_de_24_palavras(palavras: str) -> list:
     if len(p) != 24:
         raise ValueError("são 24 palavras")
     return [" ".join(p[i:i + 8]).encode("utf-8") for i in (0, 8, 16)]
+
+
+# --- Das 24 palavras às três pontas: é assim que a carteira da rede usa a tríade ---------------
+#
+# A carteira é só as 24 palavras. Delas (da seed do BIP-39) saem as três pontas, de 32 bytes
+# cada, e das pontas sai o ident. Nada é sorteado: as mesmas palavras dão sempre o mesmo
+# centro e o mesmo endereço. Formato em TRIADE.md; respostas certas em vetores_triade_rede.json.
+
+LADO_QUE_ASSINA = 0     # a carteira tem as três pontas; assina sempre com o lado 0 (pontas 0 e 1)
+
+
+def pontas_da_seed(seed: bytes) -> list:
+    """Da seed do BIP-39 (64 bytes) saem as três pontas, de 32 bytes cada."""
+    seed = bytes(seed)
+    if len(seed) < 32:
+        raise ValueError("seed curta demais")
+    base = hashlib.sha256(b"capsula_triade_v1:" + seed).digest()
+    return [_M(b"triade-origem", base, bytes([v])) for v in range(3)]
+
+
+def ident_das_pontas(pontas: Sequence[bytes]) -> bytes:
+    """O ident sai das três pontas juntas, na ordem 0, 1, 2. Não revela nenhuma delas."""
+    pontas = [bytes(p) for p in pontas]
+    if len(pontas) != 3:
+        raise ValueError("são três pontas")
+    return _M(b"triade-ident", *[_medido(p) for p in pontas])
+
+
+def criar_da_seed(seed: bytes, *, modo: int = LADOS, nivel: Optional[A.Nivel] = None) -> Ficha:
+    """A tríade de uma carteira: pontas e ident saem da seed, sem frase. A rede usa o modo lados."""
+    pontas = pontas_da_seed(seed)
+    return criar(pontas, modo=modo, nivel=nivel, ident=ident_das_pontas(pontas))
+
+
+def assinar_da_seed(seed: bytes, dados: bytes, *, nivel: Optional[A.Nivel] = None) -> bytes:
+    """A assinatura que a carteira faz: modo lados, lado 0."""
+    pontas = pontas_da_seed(seed)
+    ficha = criar(pontas, modo=LADOS, nivel=nivel, ident=ident_das_pontas(pontas))
+    i, j = PARES[LADO_QUE_ASSINA]
+    return assinar(ficha, {i: pontas[i], j: pontas[j]}, dados)
 
 
 if __name__ == "__main__":

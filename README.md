@@ -4,7 +4,7 @@
 
 - **Assinar**: árvores de pais e filhos, feitas só com a mistura SHAKE-256 (seção 6.1).
 - **Trancar e abrir**: uma chave de matriz com ruído, sem blocos, cuja tabela pública nasce do **Mapa dos 9 Reinos** (seções 2 a 6).
-- **Guardar**: a **tríade de árvores**, três pontas secretas com uma árvore de assinatura inteira em cada ramo e os topos num centro público (`triade_capsula.py`, protótipo).
+- **Guardar**: a **tríade de árvores**, três pontas secretas com uma árvore de assinatura inteira em cada ramo e os topos num centro público (`triade_capsula.py`). Na rede de teste, o endereço de cada carteira sai desse centro, e as três pontas saem das 24 palavras.
 
 A moeda CEDUCOIN e a sua rede de teste são construídas com esse modelo. Resistir a Shor e a Grover é o objetivo do desenho, não um resultado provado.
 
@@ -196,7 +196,9 @@ No Windows, dois cliques em `Capsula - Testar Chave.bat`.
 | `ASSINATURA.md` | formato exato da assinatura, para outra linguagem |
 | `capsula_tranca.py` | a chave de trancar como roda na rede de teste: nível 640, só biblioteca padrão, com a troca de matriz a cada 7 dias |
 | `TRANCA.md`, `vetores_tranca.json`, `conferir_tranca.py` | formato exato da chave de trancar e das mensagens entre carteiras, vetores e conferência |
-| `triade_capsula.py` | tríade de árvores (protótipo, fora da rede): `python3 triade_capsula.py` monta, assina com duas pontas e confere |
+| `triade_capsula.py` | tríade de árvores, como a rede de teste usa: `python3 triade_capsula.py` monta, assina com duas pontas e confere |
+| `TRIADE.md` | formato exato da tríade na rede: das 24 palavras ao centro, ao endereço e à assinatura |
+| `vetores_triade_rede.json`, `conferir_triade.py` | respostas certas da tríade e o programa que confere: `python3 conferir_triade.py` |
 | `folha_do_mapa.py`, `_v2.py`, `_v3.py` | folhas com caminhos, número de conferência e diagonais |
 | `folha_regra_do_mapa.py` | folha com a regra exata do Mapa, implodir e abrir |
 
