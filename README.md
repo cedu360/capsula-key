@@ -86,7 +86,7 @@ Escolha registrada: **não usar** a estrutura de blocos que giram do ML-KEM. A c
 
 - **Folhas**: 3 da chave e 2 de conferência. São as únicas que se consertam.
 - **24 números**: inteiros de 1 a 2048, na ordem. É a forma principal: não depende de idioma. São 256 bits da semente mais 8 bits de conferência (SHAKE-256), divididos em 24 pedaços de 11 bits. Número errado ou fora de ordem é percebido, não consertado.
-- **24 palavras em inglês**: os mesmos 24 números, cada um trocado pela palavra de mesma posição na lista pública do BIP39 em inglês. O formato é o do BIP39, mas a conferência é própria, então **não é intercambiável** com carteiras BIP39.
+- **24 palavras em inglês**: os mesmos 24 números, cada um trocado pela palavra de mesma posição na lista pública do BIP39 em inglês. O formato é o do BIP39, mas a conferência é própria, então **não é intercambiável** com carteiras BIP39. (A carteira da moeda, seção 6.1, usa outras 24 palavras, estas sim BIP-39 padrão.)
 
 ## 5. Prova de posse
 
@@ -100,38 +100,45 @@ Alguém tranca um segredo com a chave pública; só quem tem as 3 folhas devolve
 - Simulação com 5%, 30%, 60% e 90% de pedidos perdidos: o dono nunca foi recusado. Conexões antigas repetidas por um espião: nenhuma aceita.
 - A chave pública de uma época futura só deve ser publicada quando a época começar.
 
-## 6.1 Assinatura (experimento)
+## 6.1 Assinatura sem contador (a mesma da moeda de teste)
 
 A prova de posse da seção 5 precisa de ida e volta: alguém manda um desafio e o dono responde. Para um registro público (um pagamento gravado em blocos, por exemplo) é preciso uma **assinatura**: uma prova que fica escrita e que qualquer pessoa confere depois, sozinha.
 
-`capsula_assinatura.py` faz essa assinatura a partir da mesma semente das 3 folhas (ou dos 24 números). Ela **não usa a mistura com ruído**. Usa só a mistura de mão única (SHAKE-256), com assinaturas de uso único amarradas por uma árvore de pais e filhos. É a mesma família dos padrões XMSS e LMS, que já existem; o que há de próprio aqui é só a ligação com as folhas.
+`capsula_assinatura.py` é uma cópia do arquivo que assina na rede de teste da moeda Capsula (usuários, operador e validadores). Ela **não usa a mistura com ruído** nem as folhas do Mapa: usa só a mistura de mão única (SHAKE-256), com o desenho da família SPHINCS+ (padronizada pelo NIST como SLH-DSA), escrito com rótulos próprios. **Não é o padrão SLH-DSA**: os bytes são outros e uma assinatura daqui não confere lá.
 
-| | |
+Como funciona, em quatro peças: correntes de uso único; árvores de pais e filhos empilhadas em camadas; a folha de cada assinatura **sorteada a partir da própria mensagem**; e, na folha de baixo, uma floresta pequena que aguenta ser repetida algumas vezes. Por causa do sorteio, **não existe contador**: nada para guardar entre uma assinatura e outra, e a mesma carteira pode assinar em dois aparelhos ao mesmo tempo. O formato exato, byte a byte, está em [`ASSINATURA.md`](ASSINATURA.md).
+
+| | nível forte (o da moeda) |
 |---|---|
-| Endereço público | 32 bytes (77 algarismos) |
-| Assinatura | 2.468 bytes |
-| Assinar / conferir | menos de 1 milésimo de segundo cada, em Python |
-| Assinaturas por carteira | 256 (árvore de altura 8; aumentável) |
+| Chave pública | 32 bytes |
+| Endereço | `CAPS` + 40 algarismos hexadecimais |
+| Assinatura | 49.925 bytes |
+| Assinar / conferir | cerca de 0,3 s / 0,01 s em Python |
+| Assinaturas por carteira | sem limite prático (folhas sorteadas entre 2^68) |
 
-Testes do programa: mensagem trocada, assinatura de outra carteira, assinatura com um pedaço trocado e assinatura apresentada como sendo de outra vez são todas recusadas; 200 assinaturas seguidas conferem.
+Há também os níveis `media` (35.717 bytes) e `rapida` (17.125 bytes), que a moeda não usa.
+
+Na moeda, a semente da assinatura sai das **24 palavras BIP-39 padrão** da carteira: `sha256("capsula_auth_v1:" + seed BIP-39)`. Essas 24 palavras são outra coisa que as 24 palavras da seção 4 (que guardam a chave do Mapa, com conferência própria). As 3 folhas do Mapa ainda não são uma forma de entrar na carteira da moeda.
+
+Para conferir: `python3 capsula_assinatura.py` cria uma chave, assina, confere e mostra que mensagem trocada, assinatura com um bit trocado e chave de outra carteira são recusadas. `python3 conferir_assinatura.py` refaz as 13 assinaturas de `vetores_assinatura.json` (os mesmos vetores da moeda) e compara byte a byte.
 
 Limites que precisam ser ditos:
 
-- **Cada vez só pode assinar uma coisa.** Toda assinatura leva o número da vez (0, 1, 2...). Assinar duas mensagens diferentes com a mesma vez entrega pedaços da chave. Quem refaz a carteira a partir dos 24 números precisa descobrir em que vez parou antes de assinar de novo.
-- **O número de assinaturas é limitado** pelo tamanho da árvore, escolhido na criação.
-- A assinatura é 38 vezes maior que uma Ed25519 (64 bytes).
-- É um experimento em Python, sem revisão de especialista. Num teste, as regras de uma blockchain de estudo aceitaram pagamentos e votos assinados só com ela e recusaram as tentativas de fraude; isso mostra que encaixa, não que é seguro. Nada aqui é uma moeda com valor.
+- A assinatura é cerca de 780 vezes maior que uma Ed25519 (64 bytes). Esse é o custo de depender só de mistura de mão única.
+- Sem revisão de especialista, em Python, sem tempo constante.
+- A versão anterior, publicada aqui até 2026-12-07, era outra: uma árvore só, 2.468 bytes, 256 assinaturas por carteira e **contador da vez** (assinar duas coisas com a mesma vez entregava pedaços da chave). Ela foi trocada por esta. O histórico do Git guarda a antiga.
+- A moeda é de teste, as moedas não têm valor, e nada aqui deve proteger valor real.
 
 ## 7. O que foi testado e o que não foi
 
-**Testado (funcionamento)**: trancar e abrir nos três níveis; recusa de pacote adulterado; detecção de chave pública trocada; conserto das folhas; implosão do Mapa; épocas; troca por conexão com falhas.
+**Testado (funcionamento)**: assinar e conferir nos três níveis da assinatura, contra vetores fixos; trancar e abrir nos três níveis; recusa de pacote adulterado; detecção de chave pública trocada; conserto das folhas; implosão do Mapa; épocas; troca por conexão com falhas.
 
 **Não testado ou não feito**:
 
 - Nenhuma análise de segurança por especialista.
 - Nenhum ataque nos tamanhos reais da parte com ruído.
 - Um teste de ataque combinado ao desenho antigo (ponto + lacre) não foi executado.
-- Assinatura digital não existe no sistema.
+- A assinatura (seção 6.1) só tem testes de funcionamento e vetores; nenhum ataque foi feito contra ela.
 - O código não tem tempo constante nem gerador de ruído adequado para uso real.
 
 ## 8. O que foi tentado e descartado
@@ -161,7 +168,9 @@ No Windows, dois cliques em `Capsula - Testar Chave.bat`.
 | `capsula_v4.py` | a chave nos três níveis, semente em folhas, impressão digital |
 | `capsula_v6_troca_de_matriz.py` | épocas e árvore de pais e filhos |
 | `capsula_v7_troca_por_conexao.py` | troca a cada conexão, janela e reencontro |
-| `capsula_assinatura.py` | assinatura de uso único com árvore de pais e filhos (experimento) |
+| `capsula_assinatura.py` | assinatura sem contador, a mesma da moeda de teste (`python3 capsula_assinatura.py` faz uma demonstração) |
+| `conferir_assinatura.py`, `vetores_assinatura.json` | confere a assinatura byte a byte contra os vetores da moeda |
+| `ASSINATURA.md` | formato exato da assinatura, para outra linguagem |
 | `folha_do_mapa.py`, `_v2.py`, `_v3.py` | folhas com caminhos, número de conferência e diagonais |
 | `folha_regra_do_mapa.py` | folha com a regra exata do Mapa, implodir e abrir |
 
